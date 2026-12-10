@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "NERIS Verified User Profile",
+      "description": "Verified non-PII designation and geographical scope profile linked to a Firebase Auth user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication user UID.",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Official full name of the NERIS user.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "username": {
+          "type": "string",
+          "description": "Unique NERIS username.",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9._-]+$"
+        },
+        "roleCode": {
+          "type": "string",
+          "description": "Allocated NERIS designation role code (System Administrator cannot be self-assigned).",
+          "enum": [
+            "NATIONAL_OFFICER",
+            "COUNTY_OFFICER",
+            "SUB_COUNTY_OFFICER",
+            "ZONAL_OFFICER",
+            "SCHOOL_USER",
+            "DATA_STEWARD",
+            "AUDITOR"
+          ]
+        },
+        "designation": {
+          "type": "string",
+          "description": "Human-readable official designation title.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "department": {
+          "type": "string",
+          "description": "Assigned department or institution office.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "scopeLevel": {
+          "type": "string",
+          "description": "Geographical or institutional boundary level.",
+          "enum": ["national", "county", "sub_county", "zone", "institution"]
+        },
+        "scopeZone": {
+          "type": "string",
+          "description": "Assigned Kirinyaga East zone (if applicable).",
+          "maxLength": 40
+        },
+        "scopeInstitutionId": {
+          "type": "string",
+          "description": "Assigned institution ID (if School User).",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "username",
+        "roleCode",
+        "designation",
+        "department",
+        "scopeLevel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateContact": {
+      "title": "NERIS User Private Contact (PII Isolated)",
+      "description": "Isolated PII contact record accessible only to the owning user or verified admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "System Admin Marker",
+      "description": "Server-provisioned marker document granting admin privileges.",
+      "type": "object",
+      "properties": {
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40
+        }
+      },
+      "required": ["grantedAt"]
+    }
+  },
+  "firestore": {
+    "/userProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Verified non-PII designation and scope profile for authenticated NERIS users."
+    },
+    "/userProfiles/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateContact" },
+      "description": "Split-collection PII isolation for user email contact information."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Admin role marker documents (read-only from client)."
+    }
+  }
+}

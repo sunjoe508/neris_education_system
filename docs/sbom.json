@@ -1,0 +1,92 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:neris-v2-security-sbom-2026-12-10",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-10T15:18:00Z",
+    "component": {
+      "type": "application",
+      "name": "NERIS — National Education Resource, Reporting and Intelligence System",
+      "version": "2.0.0",
+      "author": "Joseph Mungai (Concept Creator & Originator)"
+    }
+  },
+  "components": [
+    { "type": "library", "name": "@firebase/eslint-plugin-security-rules", "version": "0.0.2", "scope": "required", "licenses": [{ "license": { "id": "Apache-2.0" } }] },
+    { "type": "library", "name": "@google/genai", "version": "2.32.0", "scope": "required", "licenses": [{ "license": { "id": "Apache-2.0" } }] },
+    { "type": "library", "name": "@tailwindcss/vite", "version": "4.3.5", "scope": "required", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "@types/nodemailer", "version": "8.0.2", "scope": "required", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "@vitejs/plugin-react", "version": "6.3.1", "scope": "required", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "docx", "version": "9.16.2", "scope": "required", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "dotenv", "version": "17.4.2", "scope": "required", "licenses": [{ "license": { "id": "BSD-2-Clause" } }] },
+    { "type": "library", "name": "eslint", "version": "10.16.0", "scope": "required", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "exceljs", "version": "4.4.0", "scope": "required", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "express", "version": "4.22.3", "scope": "required", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "firebase", "version": "13.5.0", "scope": "required", "licenses": [{ "license": { "id": "Apache-2.0" } }] },
+    { "type": "library", "name": "firebase-admin", "version": "14.6.0", "scope": "required", "licenses": [{ "license": { "id": "Apache-2.0" } }] },
+    { "type": "library", "name": "jspdf", "version": "4.2.1", "scope": "required", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "jspdf-autotable", "version": "5.0.9", "scope": "required", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "lucide-react", "version": "0.546.0", "scope": "required", "licenses": [{ "license": { "id": "ISC" } }] },
+    { "type": "library", "name": "motion", "version": "12.43.0", "scope": "required", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "nodemailer", "version": "10.6.6", "scope": "required", "licenses": [{ "license": { "id": "MIT-0" } }] },
+    { "type": "library", "name": "pptxgenjs", "version": "4.0.1", "scope": "required", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "react", "version": "19.3.1", "scope": "required", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "react-dom", "version": "19.3.1", "scope": "required", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "recharts", "version": "3.11.3", "scope": "required", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "vite", "version": "8.4.2", "scope": "required", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "@types/express", "version": "4.17.25", "scope": "optional", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "@types/node", "version": "22.20.7", "scope": "optional", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "@types/react", "version": "19.3.3", "scope": "optional", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "@types/react-dom", "version": "19.3.0", "scope": "optional", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "autoprefixer", "version": "10.7.1", "scope": "optional", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "esbuild", "version": "0.25.12", "scope": "optional", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "tailwindcss", "version": "4.3.5", "scope": "optional", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "tsx", "version": "4.23.15", "scope": "optional", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "typescript", "version": "7.0.2", "scope": "optional", "licenses": [{ "license": { "id": "Apache-2.0" } }] }
+  ],
+  "vulnerabilities": [
+    {
+      "id": "GHSA-2756-j7rr-9464",
+      "source": { "name": "bun audit" },
+      "ratings": [{ "severity": "high", "score": 8.1, "method": "CVSSv31" }],
+      "affects": [{ "ref": "unzipper<=0.12.3 (transitive under exceljs@4.4.0)" }],
+      "analysis": {
+        "state": "in_triage",
+        "justification": "mitigated_by_design",
+        "detail": "NERIS parses XLSX workbooks strictly in memory via ExcelJS buffer loading; archive entries are never extracted to the local filesystem, eliminating Zip Slip directory traversal."
+      }
+    },
+    {
+      "id": "GHSA-5p2g-fcmc-qvqq",
+      "source": { "name": "bun audit" },
+      "ratings": [{ "severity": "high", "score": 7.5, "method": "CVSSv31" }],
+      "affects": [{ "ref": "image-size<=2.0.2 (transitive under pptxgenjs@4.0.1)" }],
+      "analysis": {
+        "state": "in_triage",
+        "justification": "not_affected",
+        "detail": "NERIS generates PPTX briefings exclusively from server-side numeric tables and text shapes; untrusted user images are never passed to pptxgenjs."
+      }
+    },
+    {
+      "id": "GHSA-c6wh-w8c3-cv3g",
+      "source": { "name": "bun audit" },
+      "ratings": [{ "severity": "moderate" }],
+      "affects": [{ "ref": "glob<=14.0.5 (transitive build/tooling)" }],
+      "analysis": {
+        "state": "in_triage",
+        "detail": "No runtime user input is passed to glob patterns."
+      }
+    },
+    {
+      "id": "GHSA-w5hq-g745-h8pq",
+      "source": { "name": "bun audit" },
+      "ratings": [{ "severity": "moderate", "score": 7.5, "method": "CVSSv31" }],
+      "affects": [{ "ref": "uuid<11.1.1 (transitive)" }],
+      "analysis": {
+        "state": "in_triage",
+        "detail": "NERIS application code uses Node built-in crypto.randomUUID()."
+      }
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4 Global Safety Net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'joemunga329@gmail.com'
+      );
+    }
+
+    function isAllowedRole(roleCode) {
+      return roleCode in [
+        'NATIONAL_OFFICER',
+        'COUNTY_OFFICER',
+        'SUB_COUNTY_OFFICER',
+        'ZONAL_OFFICER',
+        'SCHOOL_USER',
+        'DATA_STEWARD',
+        'AUDITOR'
+      ];
+    }
+
+    function isAllowedScope(scopeLevel) {
+      return scopeLevel in ['national', 'county', 'sub_county', 'zone', 'institution'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'fullName',
+          'username',
+          'roleCode',
+          'designation',
+          'department',
+          'scopeLevel',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'fullName',
+          'username',
+          'roleCode',
+          'designation',
+          'department',
+          'scopeLevel',
+          'scopeZone',
+          'scopeInstitutionId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 120
+        && data.username is string
+        && data.username.size() >= 3
+        && data.username.size() <= 32
+        && data.username.matches('^[a-z0-9._-]+$')
+        && data.roleCode is string
+        && isAllowedRole(data.roleCode)
+        && data.designation is string
+        && data.designation.size() >= 2
+        && data.designation.size() <= 80
+        && data.department is string
+        && data.department.size() >= 2
+        && data.department.size() <= 120
+        && data.scopeLevel is string
+        && isAllowedScope(data.scopeLevel)
+        && (!('scopeZone' in data) || (data.scopeZone is string && data.scopeZone.size() <= 40))
+        && (!('scopeInstitutionId' in data) || (data.scopeInstitutionId is string && data.scopeInstitutionId.size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateContact(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.updatedAt is timestamp;
+    }
+
+    // Connectivity verification document
+    match /test/connection {
+      allow get: if isSignedIn();
+      allow list, write: if false;
+    }
+
+    // Admin markers (read own only; never client-writable)
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+      allow list, write: if false;
+    }
+
+    // Non-PII User Designation & Scope Profiles
+    match /userProfiles/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.uid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().roleCode == existing().roleCode
+            && incoming().scopeLevel == existing().scopeLevel
+            && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'department', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+
+      // Pillar 6: Split-Collection PII Isolation + Pillar 1 Master Gate
+      match /private/{docId} {
+        allow get: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'contact'
+          && (isOwner(userId) || isAdmin())
+          && get(/databases/$(database)/documents/userProfiles/$(userId)).data.uid == userId;
+
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'contact'
+          && isOwner(userId)
+          && isValidPrivateContact(incoming(), userId)
+          && incoming().updatedAt == request.time
+          && (
+            exists(/databases/$(database)/documents/userProfiles/$(userId)) ||
+            existsAfter(/databases/$(database)/documents/userProfiles/$(userId))
+          );
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'contact'
+          && isOwner(userId)
+          && isValidPrivateContact(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt'])
+          && get(/databases/$(database)/documents/userProfiles/$(userId)).data.uid == userId;
+
+        allow delete: if isAdmin() && isValidId(userId) && isValidId(docId);
+      }
+    }
+  }
+}

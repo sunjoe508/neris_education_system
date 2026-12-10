@@ -1,0 +1,6 @@
+{
+  "name": "NERIS",
+  "description": "National Education Resource, Reporting and Intelligence System (v2.0 Prototype). Concept Creator & Originator: Joseph Mungai. One Trusted Source of Data. Less Repetition. Better Decisions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

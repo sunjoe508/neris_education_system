@@ -1,6 +1,6 @@
  <div align="center">
 
-<img width="100%" alt="NERIS Project Banner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+<img width="100%" alt="NERIS Project Banner" src="NERIS_ Transforming Education Data in Kenya.png" />
 
 # NERIS
 
